@@ -64,6 +64,7 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        self.stopped = False
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -79,9 +80,11 @@ class Game:
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     self.running = False
+                elif event.key == pygame.K_s and not self.game_over:
+                    self.stopped = not self.stopped
                 # TODO(F2): 스페이스 키를 누르면 self.player.shoot() 으로 총알을 만들어
                 #           self.bullets 와 self.all_sprites 두 그룹에 넣을 것. (게임 오버 중에는 쏘지 않게)
-                elif event.key == pygame.K_SPACE and not self.game_over:
+                elif event.key == pygame.K_SPACE and not self.game_over and not self.stopped:
                     bullet = self.player.shoot()
                     self.bullets.add(bullet)
                     self.all_sprites.add(bullet)
@@ -100,7 +103,7 @@ class Game:
 
     # ---------------- 갱신 ----------------
     def update(self):
-        if self.game_over:
+        if self.game_over or self.stopped:
             return  # 게임 오버면 화면(배경 포함)을 멈춤.
 
         self.background.update()
