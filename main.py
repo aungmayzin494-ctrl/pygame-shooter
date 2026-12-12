@@ -162,7 +162,14 @@ class Game:
             self.draw_title()
             pygame.display.flip()
             return
-        self.all_sprites.draw(self.screen)
+
+        for sprite in self.all_sprites:
+            if sprite == self.player and self.invincible_time > 0 and not self.game_over:
+                if self.invincible_time // 150 % 2 == 0:
+                    continue
+
+            self.screen.blit(sprite.image, sprite.rect)
+            
         if self.game_over:
             self.screen.blit(self.dark_shade, (0, 0))  # 게임 오버 글자가 잘 보이게
         self.screen.blit(self.hud_shade, (0, 0))  # 점수·생명 글자 뒤 어두운 띠
