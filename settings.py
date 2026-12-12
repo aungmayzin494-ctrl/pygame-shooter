@@ -42,6 +42,7 @@ ENEMY_SPAWN_MS = 700  # 몇 밀리초마다 적이 하나씩 나타나는가
 # 게임 규칙
 START_LIVES = 3
 SCORE_PER_ENEMY = 10
+INVINCIBLE_MS = 2000
 
 # 색 (R, G, B) / 반투명 막 (R, G, B, 투명도)
 WHITE = (255, 255, 255)
