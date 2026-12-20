@@ -54,6 +54,10 @@ class Game:
         self.on_title = True  # True 면 시작 화면, SPACE 를 누르면 False 가 되며 게임 시작
         self.reset()
 
+    def _is_playing(self):
+        # 게임 오버나 일시정지 상태가 아닌지 확인한다.
+        return not self.game_over and not self.paused
+
     def reset(self):
         """새 판을 시작한다. 스프라이트·점수·생명을 처음 상태로 되돌린다."""
         self.all_sprites = pygame.sprite.Group()  # 화면에 그릴 모든 스프라이트
@@ -64,7 +68,7 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
-        self.stopped = False
+        self.paused = False
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -73,7 +77,7 @@ class Game:
                 self.running = False
             elif self.on_title:
                 self.handle_title_event(event)  # 시작 화면 입력은 여기서만 처리
-            elif event.type == SPAWN_ENEMY and not self.game_over and not self.stopped:
+            elif event.type == SPAWN_ENEMY and self._is_playing():
                 enemy = Enemy()
                 self.enemies.add(enemy)
                 self.all_sprites.add(enemy)
@@ -81,10 +85,10 @@ class Game:
                 if event.key == pygame.K_ESCAPE:
                     self.running = False
                 elif event.key == pygame.K_s and not self.game_over:
-                    self.stopped = not self.stopped
+                    self.paused = not self.paused
                 # TODO(F2): 스페이스 키를 누르면 self.player.shoot() 으로 총알을 만들어
                 #           self.bullets 와 self.all_sprites 두 그룹에 넣을 것. (게임 오버 중에는 쏘지 않게)
-                elif event.key == pygame.K_SPACE and not self.game_over and not self.stopped:
+                elif event.key == pygame.K_SPACE and self._is_playing():
                     bullet = self.player.shoot()
                     self.bullets.add(bullet)
                     self.all_sprites.add(bullet)
@@ -103,8 +107,8 @@ class Game:
 
     # ---------------- 갱신 ----------------
     def update(self):
-        if self.game_over or self.stopped:
-            return  # 게임 오버면 화면(배경 포함)을 멈춤.
+        if not self._is_playing():
+            return  # 게임 오버 또는 일시정지 상태이면 화면 갱신을 중단한다.
 
         self.background.update()
         if self.on_title:
@@ -165,9 +169,9 @@ class Game:
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10)) 
         if self.game_over:
             self.draw_game_over()
-        elif self.stopped:
+        elif self.paused:
             self.screen.blit(self.dark_shade, (0,0))
-            self.draw_text("Stopped", self.big_font, YELLOW, center=(WIDTH // 2, HEIGHT // 2))
+            self.draw_text("Paused", self.big_font, YELLOW, center=(WIDTH // 2, HEIGHT // 2))
             self.draw_text("Press S to continue", self.font, WHITE, center=(WIDTH // 2, HEIGHT // 2 + 60))
         pygame.display.flip()
 
@@ -177,7 +181,7 @@ class Game:
         self.screen.blit(self.dark_shade, (0, 0))
         self.draw_text(TITLE, self.big_font, YELLOW, center=(cx, 150))
         self.screen.blit(self.player.image, self.player.image.get_rect(center=(cx, 270)))
-        controls = ("LEFT / RIGHT : Move", "SPACE : Shoot", "S : Stop / Continue", "R : Restart", "ESC : Quit")
+        controls = ("LEFT / RIGHT : Move", "SPACE : Shoot", "S : Pause / Resume", "R : Restart", "ESC : Quit")
         for i, line in enumerate(controls):
             self.draw_text(line, self.font, WHITE, center=(cx, 370 + i * 34))
         if pygame.time.get_ticks() // 500 % 2 == 0:  # 0.5초마다 깜빡임
