@@ -6,7 +6,7 @@ import pygame
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
-    INVINCIBLE_MS, 
+    INVINCIBLE_MS, BLINK_INTERVAL_MS,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -156,6 +156,12 @@ class Game:
         surface = font.render(text, True, color)
         self.screen.blit(surface, surface.get_rect(**position))
 
+    def _should_draw_player(self):
+        #무적 상태에 따라 플레이어를 그릴지 판단한다.
+        if self.invincible_time <= 0 or self.game_over:
+            return True
+        return self.invincible_time // BLINK_INTERVAL_MS % 2 != 0
+    
     def draw(self):
         self.background.draw(self.screen)
         if self.on_title:
@@ -164,9 +170,8 @@ class Game:
             return
 
         for sprite in self.all_sprites:
-            if sprite == self.player and self.invincible_time > 0 and not self.game_over:
-                if self.invincible_time // 150 % 2 == 0:
-                    continue
+            if sprite is self.player and not self._should_draw_player():
+                continue
 
             self.screen.blit(sprite.image, sprite.rect)
             
