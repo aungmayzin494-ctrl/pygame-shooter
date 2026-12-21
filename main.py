@@ -6,6 +6,7 @@ import pygame
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    INVINCIBLE_MS, BLINK_INTERVAL_MS,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -68,6 +69,7 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        self.invincible_time = 0
         self.paused = False
 
     # ---------------- 입력 ----------------
@@ -114,6 +116,11 @@ class Game:
         if self.on_title:
             return  # 시작 화면에서는 배경만 흐름.
 
+        if self.invincible_time > 0:
+            self.invincible_time -= self.clock.get_time()
+            if self.invincible_time < 0:
+                self.invincible_time = 0
+        
         self.player.update(pygame.key.get_pressed())
         self.bullets.update()
         self.enemies.update()
@@ -126,7 +133,9 @@ class Game:
         # TODO(F4): 적이 플레이어에 닿으면 그 적을 없애고 생명(self.lives)을 1 줄일 것.
         #           힌트: pygame.sprite.spritecollide
         crashed = pygame.sprite.spritecollide(self.player, self.enemies, True)
-        self.lives -= len(crashed)
+        if crashed and self.invincible_time == 0:
+            self.lives -= 1
+            self.invincible_time = INVINCIBLE_MS
 
         # 화면 아래로 지나간 적은 없앨 것.
         for enemy in list(self.enemies):
@@ -154,13 +163,25 @@ class Game:
         surface = font.render(text, True, color)
         self.screen.blit(surface, surface.get_rect(**position))
 
+    def _should_draw_player(self):
+        #무적 상태에 따라 플레이어를 그릴지 판단한다.
+        if self.invincible_time <= 0 or self.game_over:
+            return True
+        return self.invincible_time // BLINK_INTERVAL_MS % 2 != 0
+    
     def draw(self):
         self.background.draw(self.screen)
         if self.on_title:
             self.draw_title()
             pygame.display.flip()
             return
-        self.all_sprites.draw(self.screen)
+
+        for sprite in self.all_sprites:
+            if sprite is self.player and not self._should_draw_player():
+                continue
+
+            self.screen.blit(sprite.image, sprite.rect)
+            
         if self.game_over:
             self.screen.blit(self.dark_shade, (0, 0))  # 게임 오버 글자가 잘 보이게
         self.screen.blit(self.hud_shade, (0, 0))  # 점수·생명 글자 뒤 어두운 띠
