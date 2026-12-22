@@ -5,7 +5,7 @@ import pygame
 
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
-    ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    FIRE_INTERVAL,ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
     INVINCIBLE_MS, BLINK_INTERVAL_MS,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
@@ -71,8 +71,16 @@ class Game:
         self.game_over = False
         self.invincible_time = 0
         self.paused = False
+        self.space_down = False
+        self.fire_cooldown = 0
 
     # ---------------- 입력 ----------------
+    def fire_bullet(self):
+        """총알을 하나 생성한다."""
+        bullet = self.player.shoot()
+        self.bullets.add(bullet)
+        self.all_sprites.add(bullet)
+
     def handle_events(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -88,12 +96,14 @@ class Game:
                     self.running = False
                 elif event.key == pygame.K_s and not self.game_over:
                     self.paused = not self.paused
+                    self.space_down = False
                 # TODO(F2): 스페이스 키를 누르면 self.player.shoot() 으로 총알을 만들어
                 #           self.bullets 와 self.all_sprites 두 그룹에 넣을 것. (게임 오버 중에는 쏘지 않게)
                 elif event.key == pygame.K_SPACE and self._is_playing():
-                    bullet = self.player.shoot()
-                    self.bullets.add(bullet)
-                    self.all_sprites.add(bullet)
+                    if not self.space_down:
+                        self.fire_bullet()
+                        self.space_down = True
+                        self.fire_cooldown = FIRE_INTERVAL
                 # TODO(F5): 게임 오버 상태에서 R 키를 누르면 self.reset() 으로 새 판을 시작할 것.
                 elif event.key == pygame.K_r and self.game_over:
                     self.reset()
@@ -107,7 +117,23 @@ class Game:
             elif event.key == pygame.K_ESCAPE:
                 self.running = False
 
+    def update_autofire(self, keys):
+        """스페이스바를 누르고 있는 동안 연속 발사한다."""
+        if not keys[pygame.K_SPACE]:
+            self.space_down = False
+
+        if self.fire_cooldown > 0:
+            self.fire_cooldown -= 1
+
+        if self.space_down and self.fire_cooldown == 0:
+            self.fire_bullet()
+            self.fire_cooldown = FIRE_INTERVAL
+    def update(self):
+        if not self._is_playing():
+            return
+
     # ---------------- 갱신 ----------------
+    
     def update(self):
         if not self._is_playing():
             return  # 게임 오버 또는 일시정지 상태이면 화면 갱신을 중단한다.
@@ -121,7 +147,9 @@ class Game:
             if self.invincible_time < 0:
                 self.invincible_time = 0
         
-        self.player.update(pygame.key.get_pressed())
+        keys = pygame.key.get_pressed()
+        self.player.update(keys)
+        self.update_autofire(keys)
         self.bullets.update()
         self.enemies.update()
 
@@ -202,7 +230,7 @@ class Game:
         self.screen.blit(self.dark_shade, (0, 0))
         self.draw_text(TITLE, self.big_font, YELLOW, center=(cx, 150))
         self.screen.blit(self.player.image, self.player.image.get_rect(center=(cx, 270)))
-        controls = ("LEFT / RIGHT : Move", "SPACE : Shoot", "S : Pause / Resume", "R : Restart", "ESC : Quit")
+        controls = ("LEFT / RIGHT : Move", "SPACE : Shoot", "S : Pause / Resume", "R : Restart", "ESC : Quit")        
         for i, line in enumerate(controls):
             self.draw_text(line, self.font, WHITE, center=(cx, 370 + i * 34))
         if pygame.time.get_ticks() // 500 % 2 == 0:  # 0.5초마다 깜빡임
