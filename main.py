@@ -131,6 +131,9 @@ class Game:
         hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
         self.score += len(hits) * SCORE_PER_ENEMY
 
+        if self.score > self.high_score:
+            self.high_score = self.score
+
         # TODO(F4): 적이 플레이어에 닿으면 그 적을 없애고 생명(self.lives)을 1 줄일 것.
         #           힌트: pygame.sprite.spritecollide
         crashed = pygame.sprite.spritecollide(self.player, self.enemies, True)
@@ -153,10 +156,7 @@ class Game:
     def end_game(self):
         """게임 오버 처리."""
         self.game_over = True
-        # TODO(F5): 이번 점수가 최고 점수보다 높으면 self.high_score 를 바꾸고 save_high_score() 로 저장할 것.
-        if self.score > self.high_score:
-            self.high_score = self.score
-            save_high_score(self.high_score)
+        save_high_score(self.high_score)
 
     # ---------------- 그리기 ----------------
     def draw_text(self, text, font, color, **position):
@@ -189,6 +189,7 @@ class Game:
         self.draw_text(f"LIVES: {self.lives}", self.font, WHITE, topright=(WIDTH - 10, 10))
         # TODO(F3): 화면 왼쪽 위에 현재 점수를 "SCORE: 120" 형태로 표시할 것.
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10)) 
+        self.draw_text(f"HIGH SCORE: {self.high_score}", self.font, YELLOW, center=(WIDTH // 2, 22))
         if self.game_over:
             self.draw_game_over()
         elif self.paused:
@@ -231,6 +232,10 @@ class Game:
         while self.running:
             self.clock.tick(FPS)
             self.step()
+
+        # 게임 종료 시 최고 점수 저장
+        save_high_score(self.high_score)
+
         pygame.quit()
 
 
