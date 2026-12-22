@@ -8,7 +8,7 @@ from settings import (
     ASSET_DIR, WIDTH, HEIGHT,
     PLAYER_FRAME, BULLET_FRAME, ENEMY_FRAMES,
     BACKGROUND_IMAGE, CLOUDS_IMAGE, BACKGROUND_SCALE, BACKGROUND_SPEED, CLOUDS_SPEED,
-    PLAYER_SPEED, BULLET_SPEED, ENEMY_SPEED_MIN, ENEMY_SPEED_MAX,
+    PLAYER_SPEED, BULLET_SPEED, ENEMY_SPEED_MIN, ENEMY_SPEED_MAX,BOSS_ATTACK_INTERVAL, BOSS_BULLET_SPEED,
 )
 
 _image_cache = {}
@@ -113,3 +113,67 @@ class Enemy(pygame.sprite.Sprite):
 
     def update(self):
         self.rect.y += self.speed
+
+class Boss(pygame.sprite.Sprite):
+    def __init__(self):
+        super().__init__()
+
+        self.image = load_frame(*ENEMY_FRAMES[2])
+        self.image = pygame.transform.scale(self.image, (100, 100))
+        self.rect = self.image.get_rect(midtop=(WIDTH // 2, 20))
+
+        self.hp = 30
+        self.speed = 3
+        self.attack_timer = 0
+
+    def update(self, player, dt):
+        # 좌우 이동
+        self.rect.x += self.speed
+
+        if self.rect.right >= WIDTH:
+            self.rect.right = WIDTH
+            self.speed *= -1
+        elif self.rect.left <= 0:
+            self.rect.left = 0
+            self.speed *= -1
+
+        # 공격 시간 누적
+        self.attack_timer += dt
+
+        if self.attack_timer >= BOSS_ATTACK_INTERVAL:
+            self.attack_timer = 0
+            return BossBullet(
+                self.rect.centerx,
+                self.rect.bottom,
+                player.rect.center
+            )
+
+        return None
+
+
+class BossBullet(pygame.sprite.Sprite):
+    def __init__(self, x, y, target):
+        super().__init__()
+
+        self.image = pygame.Surface((14, 14), pygame.SRCALPHA)
+        pygame.draw.circle(self.image, (255, 50, 50), (7, 7), 7)
+        self.rect = self.image.get_rect(center=(x, y))
+
+        direction = pygame.math.Vector2(target) - pygame.math.Vector2(x, y)
+
+        if direction.length() > 0:
+            direction = direction.normalize()
+
+        self.velocity = direction * BOSS_BULLET_SPEED
+
+    def update(self):
+        self.rect.x += self.velocity.x
+        self.rect.y += self.velocity.y
+
+        if (
+            self.rect.top > HEIGHT
+            or self.rect.bottom < 0
+            or self.rect.right < 0
+            or self.rect.left > WIDTH
+        ):
+            self.kill()
