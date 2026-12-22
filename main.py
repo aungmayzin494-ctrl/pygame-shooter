@@ -110,45 +110,55 @@ class Game:
     # ---------------- 갱신 ----------------
     def update(self):
         if not self._is_playing():
-            return  # 게임 오버 또는 일시정지 상태이면 화면 갱신을 중단한다.
+            return
 
         self.background.update()
         if self.on_title:
-            return  # 시작 화면에서는 배경만 흐름.
+            return
 
-        if self.invincible_time > 0:
-            self.invincible_time -= self.clock.get_time()
-            if self.invincible_time < 0:
-                self.invincible_time = 0
-        
+        # 이번 프레임이 시작될 때 무적 상태인지 확인
+        is_invincible = self.invincible_time > 0
+
+        # 무적 시간 감소
+        if is_invincible:
+            self.invincible_time = max(
+                0,
+                self.invincible_time - self.clock.get_time()
+            )
+
         self.player.update(pygame.key.get_pressed())
         self.bullets.update()
         self.enemies.update()
 
-        # TODO(F3): 총알과 적이 부딪히면 둘 다 없애고, 맞힌 적 하나당 SCORE_PER_ENEMY 점을 더할 것.
-        #           힌트: pygame.sprite.groupcollide
-        hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
+        # 총알과 적의 충돌 처리
+        hits = pygame.sprite.groupcollide(
+            self.enemies, self.bullets, True, True
+        )
         self.score += len(hits) * SCORE_PER_ENEMY
 
-        # TODO(F4): 적이 플레이어에 닿으면 그 적을 없애고 생명(self.lives)을 1 줄일 것.
-        #           힌트: pygame.sprite.spritecollide
-        crashed = pygame.sprite.spritecollide(self.player, self.enemies, True)
-        if crashed and self.invincible_time == 0:
+        # 플레이어와 적의 충돌 처리
+        crashed = pygame.sprite.spritecollide(
+            self.player, self.enemies, True
+        )
+
+        if crashed and not is_invincible:
             self.lives -= 1
             self.invincible_time = INVINCIBLE_MS
+            is_invincible = True
 
-        # 화면 아래로 지나간 적은 없앨 것.
+        # 화면 아래로 지나간 적 처리
         for enemy in list(self.enemies):
             if enemy.rect.top > HEIGHT:
                 enemy.kill()
-                # TODO(F4): 적이 아래로 지나갔으니 생명을 1 줄일 것.
-                self.lives-=1
 
-        # TODO(F4): 생명이 0 이하가 되면 self.end_game() 을 실행할 것.
+                if self.invincible_time <= 0 and not is_invincible:
+                    self.lives -= 1
+
+        # 생명이 0 이하이면 게임 종료
         if self.lives <= 0:
             self.lives = 0
             self.end_game()
-
+            
     def end_game(self):
         """게임 오버 처리."""
         self.game_over = True
