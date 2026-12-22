@@ -130,6 +130,10 @@ class Game:
         hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
         self.score += len(hits) * SCORE_PER_ENEMY
 
+        if self.score > self.high_score:
+            self.high_score = self.score
+            save_high_score(self.high_score)
+
         # TODO(F4): 적이 플레이어에 닿으면 그 적을 없애고 생명(self.lives)을 1 줄일 것.
         #           힌트: pygame.sprite.spritecollide
         crashed = pygame.sprite.spritecollide(self.player, self.enemies, True)
@@ -188,6 +192,7 @@ class Game:
         self.draw_text(f"LIVES: {self.lives}", self.font, WHITE, topright=(WIDTH - 10, 10))
         # TODO(F3): 화면 왼쪽 위에 현재 점수를 "SCORE: 120" 형태로 표시할 것.
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10)) 
+        self.draw_text(f"HIGH SCORE: {self.high_score}", self.font, YELLOW, center=(WIDTH // 2, 22))
         if self.game_over:
             self.draw_game_over()
         elif self.paused:
