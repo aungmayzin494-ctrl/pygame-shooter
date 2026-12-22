@@ -98,6 +98,10 @@ class Game:
                 elif event.key == pygame.K_r and self.game_over:
                     self.reset()
 
+                elif event.key == pygame.K_t and self.game_over:
+                    self.on_title = True
+                    self.reset()
+
     def handle_title_event(self, event):
         """시작 화면의 입력: SPACE 면 새 판 시작, ESC 면 종료. (적 생성·발사 없음)"""
         if event.type == pygame.KEYDOWN:
@@ -217,6 +221,7 @@ class Game:
         # TODO(F5): 최고 점수("HIGH SCORE: 300")와 재시작 안내("Press R to restart")도 표시할 것.
         self.draw_text(f"HIGH SCORE: {self.high_score}", self.font, YELLOW, center=(cx, cy + 40))
         self.draw_text("Press R to restart", self.font, WHITE, center=(cx, cy + 100))
+        self.draw_text("Press T to return to title", self.font, WHITE, center=(cx, cy + 140))
 
     # ---------------- 게임 루프 ----------------
     def step(self):
