@@ -1,4 +1,4 @@
-"""종스크롤 슈팅 게임. 실행: python main.py"""
+﻿"""종스크롤 슈팅 게임. 실행: python main.py"""
 import sys
 
 import pygame
@@ -132,7 +132,6 @@ class Game:
 
         if self.score > self.high_score:
             self.high_score = self.score
-            save_high_score(self.high_score)
 
         # TODO(F4): 적이 플레이어에 닿으면 그 적을 없애고 생명(self.lives)을 1 줄일 것.
         #           힌트: pygame.sprite.spritecollide
@@ -156,10 +155,7 @@ class Game:
     def end_game(self):
         """게임 오버 처리."""
         self.game_over = True
-        # TODO(F5): 이번 점수가 최고 점수보다 높으면 self.high_score 를 바꾸고 save_high_score() 로 저장할 것.
-        if self.score > self.high_score:
-            self.high_score = self.score
-            save_high_score(self.high_score)
+        save_high_score(self.high_score)
 
     # ---------------- 그리기 ----------------
     def draw_text(self, text, font, color, **position):
@@ -236,9 +232,7 @@ class Game:
             self.step()
 
         # 게임 종료 시 최고 점수 저장
-        if self.score > self.high_score:
-            self.high_score = self.score
-            save_high_score(self.high_score)
+        save_high_score(self.high_score)
 
         pygame.quit()
 
