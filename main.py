@@ -1,4 +1,4 @@
-"""종스크롤 슈팅 게임. 실행: python main.py"""
+﻿"""종스크롤 슈팅 게임. 실행: python main.py"""
 import sys
 
 import pygame
@@ -95,11 +95,8 @@ class Game:
                     self.bullets.add(bullet)
                     self.all_sprites.add(bullet)
                 # TODO(F5): 게임 오버 상태에서 R 키를 누르면 self.reset() 으로 새 판을 시작할 것.
-                elif event.key == pygame.K_r and self.game_over:
-                    self.reset()
-
-                elif event.key == pygame.K_t and self.game_over:
-                    self.on_title = True
+                elif event.key in (pygame.K_r, pygame.K_t) and self.game_over:
+                    self.on_title = event.key == pygame.K_t
                     self.reset()
 
     def handle_title_event(self, event):
