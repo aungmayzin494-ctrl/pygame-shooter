@@ -128,9 +128,6 @@ class Game:
         if self.space_down and self.fire_cooldown == 0:
             self.fire_bullet()
             self.fire_cooldown = FIRE_INTERVAL
-    def update(self):
-        if not self._is_playing():
-            return
 
     # ---------------- 갱신 ----------------
     
