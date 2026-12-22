@@ -47,9 +47,9 @@ DIFFICULTY_SETTINGS = {
         "enemy_spawn_ms": 1000,
     },
     "Normal": {
-        "enemy_speed_min": 2,
-        "enemy_speed_max": 4,
-        "enemy_spawn_ms": 700,
+        "enemy_speed_min": ENEMY_SPEED_MIN,
+        "enemy_speed_max": ENEMY_SPEED_MAX,
+        "enemy_spawn_ms": ENEMY_SPAWN_MS,
     },
     "Hard": {
         "enemy_speed_min": 4,
