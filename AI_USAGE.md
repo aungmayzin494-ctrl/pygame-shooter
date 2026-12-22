@@ -27,3 +27,4 @@ AI 를 전혀 쓰지 않았다면 표를 지우고 "이 과제에서 생성형 A
 | 2026-12-22 | ChatGPT | 기타 (추가 기능) | 연속 발사 중 키 입력, 일시정지 및 재시작 처리 방법을 요청 | space_down과 fire_cooldown을 활용하고 기존 일시정지 기능을 유지함 |
 | 2026-12-22 | ChatGPT | 기타 | FIRE_INTERVAL ImportError 및 update_autofire AttributeError 해결 방법을 질문 | 누락된 상수와 메서드를 추가하고 게임이 정상 실행되는 것을 확인함 |
 | 2026-12-22 | ChatGPT | 기타 (추가 기능) | 시작 화면에 연속 발사 조작 안내를 추가하는 방법을 요청 | draw_title()의 조작 안내 문구를 수정함 |
+| 2026-12-23 | ChatGPT | 기타 (코드 리뷰 반영) | PR #12의 중복 update() 메서드, import 공백 및 줄바꿈 형식 수정 방법을 질문 | 중복 메서드를 삭제하고 import 공백 및 줄바꿈을 LF로 수정한 뒤 게임을 직접 실행하여 확인함 |
