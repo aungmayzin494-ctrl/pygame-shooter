@@ -1,4 +1,4 @@
-"""종스크롤 슈팅 게임. 실행: python main.py"""
+﻿"""종스크롤 슈팅 게임. 실행: python main.py"""
 import sys
 
 import pygame
@@ -95,7 +95,8 @@ class Game:
                     self.bullets.add(bullet)
                     self.all_sprites.add(bullet)
                 # TODO(F5): 게임 오버 상태에서 R 키를 누르면 self.reset() 으로 새 판을 시작할 것.
-                elif event.key == pygame.K_r and self.game_over:
+                elif event.key in (pygame.K_r, pygame.K_t) and self.game_over:
+                    self.on_title = event.key == pygame.K_t
                     self.reset()
 
     def handle_title_event(self, event):
@@ -217,6 +218,7 @@ class Game:
         # TODO(F5): 최고 점수("HIGH SCORE: 300")와 재시작 안내("Press R to restart")도 표시할 것.
         self.draw_text(f"HIGH SCORE: {self.high_score}", self.font, YELLOW, center=(cx, cy + 40))
         self.draw_text("Press R to restart", self.font, WHITE, center=(cx, cy + 100))
+        self.draw_text("Press T to return to title", self.font, WHITE, center=(cx, cy + 140))
 
     # ---------------- 게임 루프 ----------------
     def step(self):
