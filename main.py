@@ -7,9 +7,10 @@ from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
     INVINCIBLE_MS, BLINK_INTERVAL_MS,
-    WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
+    BOSS_KILL_INTERVAL, BOSS_HP, BOSS_SCORE,
+    WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,BOSS_BULLET_DAMAGE,
 )
-from entities import Background, Player, Enemy
+from entities import Background, Player, Enemy, Boss
 
 SPAWN_ENEMY = pygame.USEREVENT + 1  # "적을 하나 만들 때가 됐다"는 타이머 이벤트
 
@@ -64,6 +65,7 @@ class Game:
         self.all_sprites = pygame.sprite.Group()  # 화면에 그릴 모든 스프라이트
         self.bullets = pygame.sprite.Group()
         self.enemies = pygame.sprite.Group()
+        self.boss_bullets = pygame.sprite.Group()
         self.player = Player()
         self.all_sprites.add(self.player)
         self.score = 0
@@ -71,6 +73,9 @@ class Game:
         self.game_over = False
         self.invincible_time = 0
         self.paused = False
+        self.enemy_kills = 0
+        self.next_boss_kill = BOSS_KILL_INTERVAL
+        self.boss = None
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -80,9 +85,10 @@ class Game:
             elif self.on_title:
                 self.handle_title_event(event)  # 시작 화면 입력은 여기서만 처리
             elif event.type == SPAWN_ENEMY and self._is_playing():
-                enemy = Enemy()
-                self.enemies.add(enemy)
-                self.all_sprites.add(enemy)
+                if self.boss is None:
+                    enemy = Enemy()
+                    self.enemies.add(enemy)
+                    self.all_sprites.add(enemy)
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     self.running = False
@@ -125,10 +131,66 @@ class Game:
         self.bullets.update()
         self.enemies.update()
 
+        if self.boss is not None:
+            boss_bullet = self.boss.update(
+                self.player,
+                self.clock.get_time()
+            )
+
+            if boss_bullet is not None:
+                self.boss_bullets.add(boss_bullet)
+                self.all_sprites.add(boss_bullet)
+
+        self.boss_bullets.update()
+        # 보스 총알과 플레이어 충돌
+        boss_bullet_hits = pygame.sprite.spritecollide(
+            self.player,
+            self.boss_bullets,
+            True
+        )
+
+        if boss_bullet_hits and self.invincible_time <= 0:
+            self.lives -= BOSS_BULLET_DAMAGE
+            self.invincible_time = INVINCIBLE_MS
+
+        if self.lives <= 0:
+            self.lives = 0
+            self.end_game()
+
         # TODO(F3): 총알과 적이 부딪히면 둘 다 없애고, 맞힌 적 하나당 SCORE_PER_ENEMY 점을 더할 것.
         #           힌트: pygame.sprite.groupcollide
         hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
         self.score += len(hits) * SCORE_PER_ENEMY
+                # 일반 적 처치 수 누적
+        self.enemy_kills += len(hits)
+
+        # 50마리 처치 시 보스 등장
+        if self.enemy_kills >= self.next_boss_kill and self.boss is None:
+            self.boss = Boss()
+            self.boss.hp = BOSS_HP
+            self.all_sprites.add(self.boss)
+
+            # 보스가 등장하는 동안 일반 적 생성 중단
+            pygame.time.set_timer(SPAWN_ENEMY, 0)
+
+        # 보스와 플레이어 총알 충돌
+        if self.boss is not None:
+            boss_hits = pygame.sprite.spritecollide(
+                self.boss, self.bullets, True
+            )
+
+            self.boss.hp -= len(boss_hits)
+
+            # 보스 처치
+            if self.boss.hp <= 0:
+                self.boss.kill()
+                self.score += BOSS_SCORE
+                self.boss = None
+
+                self.next_boss_kill += BOSS_KILL_INTERVAL
+
+                # 일반 적 생성 재개
+                pygame.time.set_timer(SPAWN_ENEMY, ENEMY_SPAWN_MS)
 
         # TODO(F4): 적이 플레이어에 닿으면 그 적을 없애고 생명(self.lives)을 1 줄일 것.
         #           힌트: pygame.sprite.spritecollide
@@ -186,7 +248,32 @@ class Game:
             self.screen.blit(self.dark_shade, (0, 0))  # 게임 오버 글자가 잘 보이게
         self.screen.blit(self.hud_shade, (0, 0))  # 점수·생명 글자 뒤 어두운 띠
         self.draw_text(f"LIVES: {self.lives}", self.font, WHITE, topright=(WIDTH - 10, 10))
-        # TODO(F3): 화면 왼쪽 위에 현재 점수를 "SCORE: 120" 형태로 표시할 것.
+        # 보스 체력 표시
+        if self.boss is not None:
+            bar_width = 200
+            bar_height = 15
+            x = (WIDTH - bar_width) // 2
+            y = 50
+
+            pygame.draw.rect(
+                self.screen, RED,
+                (x, y, bar_width, bar_height)
+            )
+
+            hp_width = int(
+                bar_width * self.boss.hp / BOSS_HP
+            )
+
+            pygame.draw.rect(
+                self.screen, (0, 255, 0),
+                (x, y, hp_width, bar_height)
+            )
+
+            self.draw_text(
+                f"BOSS HP: {self.boss.hp}",
+                self.font, WHITE,
+                center=(WIDTH // 2, y + 30)
+            )
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10)) 
         if self.game_over:
             self.draw_game_over()

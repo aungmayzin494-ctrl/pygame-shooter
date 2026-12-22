@@ -51,3 +51,16 @@ YELLOW = (255, 220, 0)
 RED = (230, 50, 50)
 HUD_SHADE = (0, 0, 0, 140)
 GAME_OVER_SHADE = (0, 0, 0, 170)
+
+
+# 보스 설정
+BOSS_KILL_INTERVAL = 40       # 일반 적 40마리 처치마다 보스 등장
+BOSS_HP = 30                  # 보스 체력
+BOSS_SPEED = 3                # 보스 좌우 이동 속도
+BOSS_SCORE = 500              # 보스 처치 점수
+BOSS_Y = 80                   # 보스의 화면 위쪽 위치
+
+# 보스 공격 설정
+BOSS_ATTACK_INTERVAL = 1500  # 1.5초마다 공격
+BOSS_BULLET_SPEED = 5
+BOSS_BULLET_DAMAGE = 1
