@@ -33,6 +33,7 @@ PLAYER_SPEED = 6
 
 # 총알
 BULLET_SPEED = 10
+FIRE_INTERVAL = 12  # 연속 발사 간격 (프레임)
 
 # 적
 ENEMY_SPEED_MIN = 2
