@@ -22,9 +22,3 @@ AI 를 전혀 쓰지 않았다면 표를 지우고 "이 과제에서 생성형 A
 | 2026-11-20 | Claude | F3 | groupcollide 로 총알과 적이 부딪히면 점수 올리는 코드와 왼쪽 위에 SCORE 를 표시하는 코드 | 제안받는 코드를 main.py의 update와 draw에 직접 입력한 뒤 시행해서 확인함 |
 | 2026-11-21 | Claude | F4 | spritecollide 로 적이 player에 닿으면 life를 줄이는 코드, 적이 화면 아래로 지나가면 life 줄이는 코드, 생명이 0 이하이면 end_game 호출 코드, GAME OVER, SCORE 와 이번 판 점수 표시한 코드 | 제안받는 코드를 main.py에 직접 입력하고 실행하고 확인함 | 
 | 2026-11-22 | Claude | F5 | 최고 점수를 파일에 저장하고 읽는 방법, 이번 점수가 최고 점수보다 높을 때만 갱신하는 방법, 게임 오버에서 R 키로 재시직하는 코드, HIGH SCORE 와 재시작 안내 화면에 표시 방법 | 코드 구조와 예시를 참고해서 직접 작성하고 실행해서 확인함 |
-| 2026-12-22 | ChatGPT | 기타 | 연속 발사 기능을 위한 독립적인 브랜치 생성 방법을 질문 | issue/10-autofire 브랜치를 생성하여 작업함 |
-| 2026-12-22 | ChatGPT | 기타 (추가 기능) | 스페이스바를 누르고 있을 때 연속 발사하는 방법을 요청 | FIRE_INTERVAL 상수와 fire_bullet(), update_autofire() 메서드를 추가함 |
-| 2026-12-22 | ChatGPT | 기타 (추가 기능) | 연속 발사 중 키 입력, 일시정지 및 재시작 처리 방법을 요청 | space_down과 fire_cooldown을 활용하고 기존 일시정지 기능을 유지함 |
-| 2026-12-22 | ChatGPT | 기타 | FIRE_INTERVAL ImportError 및 update_autofire AttributeError 해결 방법을 질문 | 누락된 상수와 메서드를 추가하고 게임이 정상 실행되는 것을 확인함 |
-| 2026-12-22 | ChatGPT | 기타 (추가 기능) | 시작 화면에 연속 발사 조작 안내를 추가하는 방법을 요청 | draw_title()의 조작 안내 문구를 수정함 |
-| 2026-12-23 | ChatGPT | 기타 (코드 리뷰 반영) | PR #12의 중복 update() 메서드, import 공백 및 줄바꿈 형식 수정 방법을 질문 | 중복 메서드를 삭제하고 import 공백 및 줄바꿈을 LF로 수정한 뒤 게임을 직접 실행하여 확인함 |
