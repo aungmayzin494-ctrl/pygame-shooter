@@ -39,6 +39,25 @@ ENEMY_SPEED_MIN = 2
 ENEMY_SPEED_MAX = 4
 ENEMY_SPAWN_MS = 700  # 몇 밀리초마다 적이 하나씩 나타나는가
 
+# 난이도별 설정
+DIFFICULTY_SETTINGS = {
+    "Easy": {
+        "enemy_speed_min": 1,
+        "enemy_speed_max": 2,
+        "enemy_spawn_ms": 1000,
+    },
+    "Normal": {
+        "enemy_speed_min": ENEMY_SPEED_MIN,
+        "enemy_speed_max": ENEMY_SPEED_MAX,
+        "enemy_spawn_ms": ENEMY_SPAWN_MS,
+    },
+    "Hard": {
+        "enemy_speed_min": 4,
+        "enemy_speed_max": 6,
+        "enemy_spawn_ms": 400,
+    },
+}
+
 # 게임 규칙
 START_LIVES = 3
 SCORE_PER_ENEMY = 10
